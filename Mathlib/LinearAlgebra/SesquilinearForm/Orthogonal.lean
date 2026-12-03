@@ -60,10 +60,16 @@ alias mem_orthogonalBilin_iff := mem_orthogonalBilin
 theorem mem_orthogonalBilin_iff_le_ker_flip {y : M₂} :
     y ∈ orthogonalBilin B S ↔ S ≤ ker (B.flip y) := .rfl
 
+theorem orthogonalBilin_eq_biInf_ker (S) : orthogonalBilin B S = ⨅ x ∈ S, ker (B x) := by
+  ext; simp
+
 /- This is high priority in order to be prefered over `Submodule.mem_orthogonalBilin`. -/
 @[simp high] theorem mem_orthogonalBilin_span {s : Set M₁} {y : M₂} :
     y ∈ orthogonalBilin B (span R₁ s) ↔ ∀ ⦃x⦄, x ∈ s → B x y = 0 := by
   simpa using! span_le (p := LinearMap.ker (B.flip y))
+
+theorem orthogonalBilin_span (s : Set M₁) : orthogonalBilin B (span R₁ s) = ⨅ x ∈ s, ker (B x) := by
+  ext; simp
 
 variable (B) in
 lemma orthogonalBilin_gc :
@@ -86,6 +92,17 @@ alias ⟨le_orthogonalBilin_of_le_orthogonBilin_flip, le_orthogonalBilin_flip_of
 
 theorem orthogonalBilin_top_eq_ker : orthogonalBilin B ⊤ = ker B.flip := by
   ext x; simp [LinearMap.ext_iff]
+
+@[simp]
+theorem orthogonalBilin_top_eq_bot_iff : orthogonalBilin B ⊤ = ⊥ ↔ B.SeparatingRight := by
+  rw [orthogonalBilin_top_eq_ker, separatingRight_iff_flip_ker_eq_bot]
+
+alias ⟨_, _root_.LinearMap.SeparatingRight.orthogonalBilin_top⟩ := orthogonalBilin_top_eq_bot_iff
+
+theorem orthogonalBilin_eq_top_iff (hB : B.SeparatingLeft) : orthogonalBilin B S = ⊤ ↔ S = ⊥ := by
+  refine ⟨fun h ↦ ?_, by simp +contextual⟩
+  rw [eq_bot_iff, ← (flip_separatingRight.mpr hB).orthogonalBilin_top,
+    le_orthogonalBilin_flip_iff_le_orthogonalBilin, h]
 
 @[gcongr] theorem orthogonalBilin_le (h : S ≤ T) :
     orthogonalBilin B T ≤ orthogonalBilin B S := (orthogonalBilin_gc B).monotone_l h
@@ -145,6 +162,10 @@ theorem orthogonalBilin_sup_orthogonalBilin_le_orthogonalBilin_inf (S T) :
     orthogonalBilin B S ⊔ orthogonalBilin B T ≤ orthogonalBilin B (S ⊓ T) :=
   sup_le (orthogonalBilin_le inf_le_left) (orthogonalBilin_le inf_le_right)
 
+theorem iSup_orthogonalBilin_le_orthogonalBilin_iInf {ι : Sort*} (f : ι → Submodule R₁ M₁) :
+    ⨆ i, orthogonalBilin B (f i) ≤ orthogonalBilin B (⨅ i, f i) :=
+  iSup_le fun i ↦ orthogonalBilin_le (iInf_le f i)
+
 /-- The orthogonal submodule w.r.t. the standard bilinear pairing is the dual annihilator. -/
 @[simp] theorem orthogonalBilin_eval_eq_dualAnnihilator (S) :
     orthogonalBilin (Dual.eval R₁ M₁) S = S.dualAnnihilator := by ext x; simp
@@ -167,6 +188,19 @@ the identity pairing. -/
 @[simp] lemma orthogonalBilin_id_map (S) :
     orthogonalBilin .id (map B S) = orthogonalBilin B S := orthogonalBilin_map _ _
 
+variable [RingHomSurjective J₃] in
+lemma orthogonalBilin_range (q : M₃ →ₛₗ[J₃] M₁) :
+    orthogonalBilin B (range q) = ker (B.comp q).flip := by
+  rw [range_eq_map, orthogonalBilin_map, orthogonalBilin_top_eq_ker]
+
+lemma range_le_orthogonalBilin_ker {M₁' M₂' : Type*} [AddCommMonoid M₁'] [Module R₁ M₁']
+    [AddCommMonoid M₂'] [Module R₂ M₂'] {B' : M₁' →ₛₗ[I₁] M₂' →ₛₗ[I₂] M} {f : M₁ →ₗ[R₁] M₁'}
+    {g : M₂' →ₗ[R₂] M₂} (hfg : B'.comp f = B.compl₂ g) :
+    range g ≤ orthogonalBilin B (ker f) := by
+  rintro _ ⟨y, rfl⟩ x hx
+  rw [← compl₂_apply, ← hfg, comp_apply, mem_ker.mp hx, map_zero]
+  rfl
+
 section
 
 variable {I₂ : R₂ →+* R₁} {B : M₁ →ₗ[R₁] M₂ →ₛₗ[I₂] R₁}
@@ -182,12 +216,24 @@ variable (B) in
     comap B.flip S.dualAnnihilator = orthogonalBilin B S := by
   rw [← orthogonalBilin_eval_eq_dualAnnihilator, comap_orthogonalBilin_eval]
 
+variable (B) [RingHomSurjective I₂] in
+theorem map_flip_orthogonalBilin_le_dualAnnihilator (S) :
+    map B.flip (orthogonalBilin B S) ≤ S.dualAnnihilator := by
+  rw [← comap_dualAnnihilator_eq_orthogonalBilin]
+  exact map_comap_le _ _
+
 end
 
 variable (B) in
 theorem dualCoannihilator_map_eq_orthogonalBilin {I₁ : R₁ →+* R₂} {B : M₁ →ₛₗ[I₁] M₂ →ₗ[R₂] R₂}
     [RingHomSurjective I₁] (S) : (map B S).dualCoannihilator = orthogonalBilin B S := by
   ext x; simp
+
+theorem dualCoannihilator_le_orthogonalBilin_comap {I₁ : R₁ →+* R₂} {B : M₁ →ₛₗ[I₁] M₂ →ₗ[R₂] R₂}
+    [RingHomSurjective I₁] (Φ : Submodule R₂ (Dual R₂ M₂)) :
+    Φ.dualCoannihilator ≤ orthogonalBilin B (comap B Φ) := by
+  rw [← dualCoannihilator_map_eq_orthogonalBilin]
+  exact dualCoannihilator_anti (map_comap_le _ _)
 
 section Map
 
