@@ -1128,6 +1128,13 @@ public import Mathlib.Algebra.Order.Nonneg.Module
 public import Mathlib.Algebra.Order.Nonneg.Ring
 public import Mathlib.Algebra.Order.PUnit
 public import Mathlib.Algebra.Order.Pi
+public import Mathlib.Algebra.Order.Pos.Basic
+public import Mathlib.Algebra.Order.Pos.Defs
+public import Mathlib.Algebra.Order.Pos.Field
+public import Mathlib.Algebra.Order.Pos.Interval
+public import Mathlib.Algebra.Order.Pos.Lattice
+public import Mathlib.Algebra.Order.Pos.Monoid
+public import Mathlib.Algebra.Order.Pos.Order
 public import Mathlib.Algebra.Order.Positive.Field
 public import Mathlib.Algebra.Order.Positive.Ring
 public import Mathlib.Algebra.Order.Quantale
@@ -8604,6 +8611,7 @@ public import Mathlib.Topology.Order.NhdsSet
 public import Mathlib.Topology.Order.OrderClosed
 public import Mathlib.Topology.Order.OrderClosedExtr
 public import Mathlib.Topology.Order.PartialSups
+public import Mathlib.Topology.Order.Pos
 public import Mathlib.Topology.Order.Priestley
 public import Mathlib.Topology.Order.ProjIcc
 public import Mathlib.Topology.Order.Real
