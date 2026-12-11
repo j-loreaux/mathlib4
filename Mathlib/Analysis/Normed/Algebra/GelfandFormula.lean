@@ -236,3 +236,32 @@ noncomputable def _root_.NormedRing.algEquivComplexOfComplete (hA : ∀ {a : A},
 end Complex
 
 end spectrum
+
+section NonUnital
+
+open WithLp
+
+variable [NonUnitalNormedRing A] [NormedSpace ℂ A] [IsScalarTower ℂ A A] [SMulCommClass ℂ A A]
+  [CompleteSpace A]
+
+theorem iterate_mul_eNorm_rpow_one_div_tendsto_nhds_spectralRadius (a : A) :
+    Tendsto (fun n : ℕ ↦ ‖(a * ·)^[n] a‖ₑ ^ (1 / (n + 1) : ℝ)) atTop
+      (𝓝 (spectralRadius ℂ a)) := by
+  let b := toLp 1 (a : Unitization ℂ A)
+  have hb : spectralRadius ℂ b = spectralRadius ℂ a := by
+    rw [spectralRadius_eq_of_unital, ← AlgEquiv.spectrum_eq (unitizationAlgEquiv ℂ) b,
+      ← spectralRadius_eq_of_unital]
+    exact Unitization.spectralRadius_inr a
+  have hpow (n : ℕ) : b ^ (n + 1) = toLp 1 ((a * ·)^[n] a : Unitization ℂ A) := by
+    induction n with
+    | zero => simp [b]
+    | succ n ih =>
+      rw [pow_succ', ih, Function.iterate_succ_apply', Unitization.inr_mul]
+      rfl
+  have := (spectrum.pow_nnNorm_pow_one_div_tendsto_nhds_spectralRadius b).comp
+    (tendsto_add_atTop_nat 1)
+  rw [hb] at this
+  convert this using 2 with n
+  simp [hpow, unitization_nnNorm_inr, eNorm_eq_nnNorm]
+
+end NonUnital
